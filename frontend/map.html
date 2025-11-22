@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodWatch AI - Live Map</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --white: #ffffff;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-800: #1f2937;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .map-header {
+            background-color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .map-container {
+            flex: 1;
+            width: 100%;
+            position: relative;
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+            display: flex;
+            gap: 0.5rem;
+            flex-direction: column;
+        }
+
+        .control-btn {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background-color: var(--gray-100);
+        }
+
+        .control-btn i {
+            color: var(--gray-800);
+            font-size: 1.25rem;
+        }
+
+        .legend {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-size: 0.875rem;
+            line-height: 1.5;
+            max-width: 200px;
+        }
+
+        .legend h4 {
+            margin: 0 0 0.75rem 0;
+            font-size: 1rem;
+            color: var(--gray-800);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 0.5rem;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .severity-high { background-color: rgba(239, 68, 68, 0.7); }
+        .severity-medium { background-color: rgba(245, 158, 11, 0.7); }
+        .severity-low { background-color: rgba(16, 185, 129, 0.7); }
+        .severity-predicted { 
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(59, 130, 246, 0.3),
+                rgba(59, 130, 246, 0.3) 10px,
+                rgba(99, 102, 241, 0.3) 10px,
+                rgba(99, 102, 241, 0.3) 20px
+            );
+            border: 1px dashed var(--primary);
+        }
+
+        .popup-content {
+            min-width: 200px;
+        }
+
+        .popup-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray-800);
+        }
+
+        .popup-detail {
+            display: flex;
+            margin-bottom: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .popup-detail i {
+            width: 20px;
+            color: var(--gray-500);
+            margin-right: 0.5rem;
+        }
+
+        .popup-actions {
+            margin-top: 0.75rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .popup-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            border: 1px solid var(--gray-200);
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .popup-btn.primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .popup-btn:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .map-header {
+                padding: 0.75rem 1rem;
+            }
+            
+            .logo-text {
+                font-size: 1rem;
+            }
+            
+            .control-btn {
+                width: 36px;
+                height: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="map-header">
+        <a href="floodwatch.html" class="logo">
+            <i class="fas fa-water logo-icon"></i>
+            <span class="logo-text">FloodWatch AI</span>
+        </a>
+        <div class="map-actions">
+            <a href="dashboard.html" class="btn">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+        </div>
+    </header>
+
+    <div class="map-container">
+        <div id="map"></div>
+        
+        <div class="map-controls">
+            <button id="locate-me" class="control-btn" title="Locate Me">
+                <i class="fas fa-location-arrow"></i>
+            </button>
+            <button id="zoom-in" class="control-btn" title="Zoom In">
+                <i class="fas fa-plus"></i>
+            </button>
+            <button id="zoom-out" class="control-btn" title="Zoom Out">
+                <i class="fas fa-minus"></i>
+            </button>
+        </div>
+
+        <div class="legend" id="flood-legend">
+            <h4>Flood Legend</h4>
+            <div class="legend-item">
+                <div class="legend-color severity-high"></div>
+                <span>High Risk</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color severity-medium"></div>
+                <span>Medium Risk</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color severity-low"></div>
+                <span>Low Risk</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color severity-predicted"></div>
+                <span>Predicted Area</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Initialize the map
+        const map = L.map('map').setView([20.5937, 78.9629], 5); // Centered on India
+
+        // Add base layers
+        const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        });
+
+        const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: '© Esri'
+        });
+
+        const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+            attribution: 'Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)'
+        });
+
+        // Add default layer
+        osm.addTo(map);
+
+        // Layer control
+        const baseLayers = {
+            'OpenStreetMap': osm,
+            'Satellite': satellite,
+            'Topographic': topo
+        };
+
+        L.control.layers(baseLayers).addTo(map);
+
+        // Add scale control
+        L.control.scale({ imperial: false }).addTo(map);
+
+        // Add zoom controls
+        document.getElementById('zoom-in').addEventListener('click', () => {
+            map.zoomIn();
+        });
+
+        document.getElementById('zoom-out').addEventListener('click', () => {
+            map.zoomOut();
+        });
+
+        // Locate user
+        document.getElementById('locate-me').addEventListener('click', () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const { latitude, longitude } = position.coords;
+                        map.setView([latitude, longitude], 15);
+                        
+                        // Add a marker at user's location
+                        L.marker([latitude, longitude], {
+                            icon: L.divIcon({
+                                html: '<i class="fas fa-user" style="color: #3b82f6; font-size: 24px;"></i>',
+                                iconSize: [24, 24],
+                                className: 'user-location-marker'
+                            })
+                        }).addTo(map)
+                        .bindPopup('Your Location')
+                        .openPopup();
+                    },
+                    (error) => {
+                        alert('Unable to retrieve your location: ' + error.message);
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by your browser');
+            }
+        });
+
+        // Sample flood data (in a real app, this would come from an API)
+        const floodReports = [
+            {
+                id: 1,
+                location: [19.0760, 72.8777], // Mumbai
+                severity: 'high',
+                title: 'Severe Flooding',
+                description: 'Major roads flooded, avoid the area',
+                reported: '2 hours ago',
+                reporter: 'Local Resident',
+                waterLevel: '1.2m',
+                affectedAreas: 'Worli, Lower Parel, Dadar'
+            },
+            {
+                id: 2,
+                location: [28.6139, 77.2090], // Delhi
+                severity: 'medium',
+                title: 'Waterlogging',
+                description: 'Moderate waterlogging in low-lying areas',
+                reported: '5 hours ago',
+                reporter: 'Municipal Corp',
+                waterLevel: '0.5m',
+                affectedAreas: 'Connaught Place, Karol Bagh'
+            },
+            {
+                id: 3,
+                location: [13.0827, 80.2707], // Chennai
+                severity: 'low',
+                title: 'Minor Waterlogging',
+                description: 'Some streets have standing water',
+                reported: '1 day ago',
+                reporter: 'Local News',
+                waterLevel: '0.2m',
+                affectedAreas: 'T. Nagar, Mylapore'
+            },
+            {
+                id: 4,
+                location: [22.5726, 88.3639], // Kolkata
+                severity: 'high',
+                title: 'Major Flood Alert',
+                description: 'River overflowing, evacuations in progress',
+                reported: '30 minutes ago',
+                reporter: 'Disaster Response Team',
+                waterLevel: '2.1m',
+                affectedAreas: 'Howrah, Salt Lake'
+            },
+            {
+                id: 5,
+                location: [12.9716, 77.5946], // Bangalore
+                severity: 'medium',
+                title: 'Heavy Rains Causing Flooding',
+                description: 'Drains overflowing in several areas',
+                reported: '3 hours ago',
+                reporter: 'BBMP Official',
+                waterLevel: '0.8m',
+                affectedAreas: 'Indiranagar, Koramangala'
+            }
+        ];
+
+        // Add flood markers to the map
+        floodReports.forEach(report => {
+            let iconHtml, iconSize;
+            
+            // Customize marker based on severity
+            switch(report.severity) {
+                case 'high':
+                    iconHtml = '<i class="fas fa-exclamation-triangle" style="color: #ef4444; font-size: 24px;"></i>';
+                    iconSize = [24, 24];
+                    break;
+                case 'medium':
+                    iconHtml = '<i class="fas fa-exclamation-circle" style="color: #f59e0b; font-size: 22px;"></i>';
+                    iconSize = [22, 22];
+                    break;
+                default: // low
+                    iconHtml = '<i class="fas fa-info-circle" style="color: #10b981; font-size: 20px;"></i>';
+                    iconSize = [20, 20];
+            }
+
+            const marker = L.marker(report.location, {
+                icon: L.divIcon({
+                    html: iconHtml,
+                    iconSize: iconSize,
+                    className: 'flood-marker'
+                })
+            }).addTo(map);
+
+            // Create popup content
+            const popupContent = `
+                <div class="popup-content">
+                    <h3 class="popup-title">${report.title}</h3>
+                    <p>${report.description}</p>
+                    <div class="popup-detail">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>${report.affectedAreas}</span>
+                    </div>
+                    <div class="popup-detail">
+                        <i class="fas fa-tint"></i>
+                        <span>Water Level: ${report.waterLevel}</span>
+                    </div>
+                    <div class="popup-detail">
+                        <i class="fas fa-user"></i>
+                        <span>Reported by: ${report.reporter}</span>
+                    </div>
+                    <div class="popup-detail">
+                        <i class="far fa-clock"></i>
+                        <span>${report.reported}</span>
+                    </div>
+                    <div class="popup-actions">
+                        <button class="popup-btn primary">
+                            <i class="fas fa-info-circle"></i> More Info
+                        </button>
+                        <button class="popup-btn">
+                            <i class="fas fa-share"></i> Share
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            marker.bindPopup(popupContent);
+        });
+
+        // Add sample flood zone (polygon)
+        const floodZone = L.polygon(
+            [
+                [20.6, 78.9],
+                [20.5, 79.1],
+                [20.4, 79.0],
+                [20.5, 78.8]
+            ],
+            {
+                color: '#3b82f6',
+                weight: 2,
+                fillColor: '#3b82f6',
+                fillOpacity: 0.1,
+                dashArray: '10, 5',
+                className: 'predicted-flood-zone'
+            }
+        ).addTo(map);
+
+        floodZone.bindPopup("<b>Predicted Flood Zone</b><br>Potential flood risk area based on weather forecast");
+
+        // Add layer control for flood data
+        const floodLayers = {
+            "Flood Reports": L.layerGroup([...map._layers])
+        };
+
+        L.control.layers(baseLayers, floodLayers, { collapsed: false }).addTo(map);
+
+        // Add fullscreen control
+        map.addControl(new L.Control.Fullscreen({
+            title: {
+                'false': 'View Fullscreen',
+                'true': 'Exit Fullscreen'
+            }
+        }));
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            map.invalidateSize();
+        });
+    </script>
+</body>
+</html>

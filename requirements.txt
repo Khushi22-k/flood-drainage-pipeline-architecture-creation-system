@@ -1,0 +1,1 @@
+pip install flask flask-cors requests python-dotenv google-generativeai joblib mysql-connector-python

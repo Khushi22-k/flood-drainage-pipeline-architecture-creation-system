@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodWatch AI - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: var(--gray-900);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Header */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .back-button {
+            background: none;
+            border: 1px solid var(--gray-300);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--gray-600);
+            transition: all 0.2s;
+        }
+
+        .back-button:hover {
+            background-color: var(--gray-100);
+            color: var(--gray-900);
+        }
+
+        .page-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .page-title p {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .view-map-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .view-map-btn:hover {
+            background-color: var(--primary-light);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--gray-200);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .stat-change {
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-card .stat-change.up {
+            color: var(--success);
+        }
+
+        .stat-card .stat-change.down {
+            color: var(--danger);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            color: var(--gray-500);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--gray-700);
+            border-bottom-color: var(--gray-300);
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--gray-200);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .chart-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chart-actions button {
+            background: none;
+            border: 1px solid var(--gray-300);
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chart-actions button:hover {
+            background-color: var(--gray-100);
+        }
+
+        .chart-actions button.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .chart-placeholder {
+            background-color: var(--gray-50);
+            border-radius: 8px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-400);
+            font-weight: 500;
+        }
+
+        /* Recent Reports */
+        .recent-reports {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+        }
+
+        .reports-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .reports-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .report-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-100);
+            transition: background-color 0.2s;
+        }
+
+        .report-item:last-child {
+            border-bottom: none;
+        }
+
+        .report-item:hover {
+            background-color: var(--gray-50);
+        }
+
+        .report-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .report-icon.high {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .report-icon.medium {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .report-icon.low {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .report-details {
+            flex-grow: 1;
+        }
+
+        .report-title {
+            font-weight: 500;
+            color: var(--gray-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .report-location {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .report-time {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .view-map-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="back-button">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="page-title">
+                    <h1>Flood Monitoring Dashboard</h1>
+                    <p>Track and analyze flood reports in real-time</p>
+                </div>
+            </div>
+            <nav class="header-nav">
+                <ul style="display: flex; list-style: none; gap: 1rem; margin: 0; padding: 0;">
+                    <li><a href="#" id="help-link" style="color: var(--primary); font-weight: 600; cursor: pointer;">Help</a></li>
+                </ul>
+            </nav>
+            <button class="view-map-btn">
+                <i class="fas fa-map-marked-alt"></i>
+                View Map
+            </button>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3><i class="fas fa-flag"></i> Total Reports</h3>
+                <div class="stat-value">1,247</div>
+                <div class="stat-change up">
+                    <i class="fas fa-arrow-up"></i>
+                    12% from last month
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-exclamation-triangle"></i> Active Alerts</h3>
+                <div class="stat-value">24</div>
+                <div class="stat-change up">
+                    <i class="fas fa-arrow-up"></i>
+                    3 new today
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-map-marker-alt"></i> High Risk Areas</h3>
+                <div class="stat-value">8</div>
+                <div class="stat-change down">
+                    <i class="fas fa-arrow-down"></i>
+                    2 resolved
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-chart-line"></i> Avg. Severity</h3>
+                <div class="stat-value">3.8</div>
+                <div class="stat-change up">
+                    <i class="fas fa-arrow-up"></i>
+                    0.4 from last week
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active">Overview</div>
+            <div class="tab">Recent Reports</div>
+            <div class="tab">Analytics</div>
+            <div class="tab">Settings</div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h2>Risk Distribution</h2>
+                    <div class="chart-actions">
+                        <button class="active">Week</button>
+                        <button>Month</button>
+                        <button>Year</button>
+                    </div>
+                </div>
+                <div class="chart-placeholder" id="risk-distribution">
+                    Loading risk distribution...
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h2>Reports by Category</h2>
+                    <div class="chart-actions">
+                        <button class="active">Week</button>
+                        <button>Month</button>
+                    </div>
+                </div>
+                <div class="chart-placeholder">
+                    Reports by Category Chart
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Reports -->
+        <div class="recent-reports" id="recent-reports">
+            <div class="reports-header">
+                <h2>Recent Reports</h2>
+            </div>
+            <div class="report-item">
+                <div class="report-icon high">
+                    <i class="fas fa-exclamation"></i>
+                </div>
+                <div class="report-details">
+                    <div class="report-title">Severe Flooding in Downtown Area</div>
+                    <div class="report-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Downtown District
+                    </div>
+                </div>
+                <div class="report-time">2h ago</div>
+            </div>
+            <div class="report-item">
+                <div class="report-icon medium">
+                    <i class="fas fa-exclamation"></i>
+                </div>
+                <div class="report-details">
+                    <div class="report-title">Water Level Rising Near Riverbank</div>
+                    <div class="report-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Riverside Park
+                    </div>
+                </div>
+                <div class="report-time">5h ago</div>
+            </div>
+            <div class="report-item">
+                <div class="report-icon low">
+                    <i class="fas fa-exclamation"></i>
+                </div>
+                <div class="report-details">
+                    <div class="report-title">Minor Waterlogging in Suburb</div>
+                    <div class="report-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Green Valley
+                    </div>
+                </div>
+                <div class="report-time">1d ago</div>
+            </div>
+            <div class="report-item">
+                <div class="report-icon high">
+                    <i class="fas fa-exclamation"></i>
+                </div>
+                <div class="report-details">
+                    <div class="report-title">Major Road Blocked Due to Flooding</div>
+                    <div class="report-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Main Street
+                    </div>
+                </div>
+                <div class="report-time">1d ago</div>
+            </div>
+        </div>
+
+        <!-- All Reports -->
+        <div class="recent-reports" id="all-reports">
+            <div class="reports-header">
+                <h2>All Flood Reports</h2>
+            </div>
+            <div id="all-reports-container"></div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jotfor.ms/agent/embedjs/019aace79ad773db8445ffebbc9241c87960/embed.js"></script>
+
+    <script>
+        // Simple tab switching functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                tab.classList.add('active');
+            });
+        });
+
+        // Simple chart action buttons
+        document.querySelectorAll('.chart-actions button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const parent = button.parentElement;
+                parent.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                e.stopPropagation();
+            });
+        });
+
+        // Function to fetch and display high-risk reports
+        async function loadHighRiskReports() {
+            try {
+                const response = await fetch('http://localhost:5000/api/reports/high-risk');
+                const data = await response.json();
+                if (data.success) {
+                    displayReports(data.reports);
+                } else {
+                    console.error('Failed to fetch reports:', data.error);
+                }
+            } catch (error) {
+                console.error('Error fetching reports:', error);
+            }
+        }
+
+        // Function to fetch and display all reports
+        async function loadAllReports() {
+            try {
+                const response = await fetch('http://localhost:5000/api/reports');
+                const data = await response.json();
+                if (data.success) {
+                    displayAllReports(data.reports);
+                } else {
+                    console.error('Failed to fetch all reports:', data.error);
+                }
+            } catch (error) {
+                console.error('Error fetching all reports:', error);
+            }
+        }
+
+        // Function to display reports in the Recent Reports section
+        function displayReports(reports) {
+            const reportsContainer = document.getElementById('recent-reports');
+            const reportsHeader = reportsContainer.querySelector('.reports-header');
+            reportsContainer.innerHTML = '';
+            reportsContainer.appendChild(reportsHeader);
+
+            if (reports.length === 0) {
+                const noReportsItem = document.createElement('div');
+                noReportsItem.className = 'report-item';
+                noReportsItem.innerHTML = '<div class="report-details"><div class="report-title">No high-risk reports found</div></div>';
+                reportsContainer.appendChild(noReportsItem);
+                return;
+            }
+
+            reports.forEach(report => {
+                const reportItem = document.createElement('div');
+                reportItem.className = 'report-item';
+
+                const riskLevel = report.flood_level > 7 ? 'high' : report.flood_level > 5 ? 'medium' : 'low';
+                const iconClass = 'fas fa-exclamation';
+
+                reportItem.innerHTML = `
+                    <div class="report-icon ${riskLevel}">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div class="report-details">
+                        <div class="report-title">${report.description}</div>
+                        <div class="report-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${report.location_name}
+                        </div>
+                    </div>
+                    <div class="report-time">${new Date(report.submitted_at).toLocaleString()}</div>
+                `;
+                reportsContainer.appendChild(reportItem);
+            });
+        }
+
+        // Function to display all reports in the All Reports section
+        function displayAllReports(reports) {
+            const container = document.getElementById('all-reports-container');
+            container.innerHTML = '';
+
+            if (reports.length === 0) {
+                const noReportsItem = document.createElement('div');
+                noReportsItem.className = 'report-item';
+                noReportsItem.innerHTML = '<div class="report-details"><div class="report-title">No reports found</div></div>';
+                container.appendChild(noReportsItem);
+                return;
+            }
+
+            reports.forEach(report => {
+                const reportItem = document.createElement('div');
+                reportItem.className = 'report-item';
+
+                const riskLevel = report.flood_level > 7 ? 'high' : report.flood_level > 5 ? 'medium' : 'low';
+                const iconClass = 'fas fa-exclamation';
+
+                reportItem.innerHTML = `
+                    <div class="report-icon ${riskLevel}">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div class="report-details">
+                        <div class="report-title">${report.description}</div>
+                        <div class="report-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${report.location_name}
+                        </div>
+                    </div>
+                    <div class="report-time">${new Date(report.submitted_at).toLocaleString()}</div>
+                `;
+                container.appendChild(reportItem);
+            });
+        }
+
+        // Function to fetch and display risk distribution
+        async function loadRiskDistribution() {
+            try {
+                const response = await fetch('http://localhost:5000/api/reports/high-risk');
+                const data = await response.json();
+                if (data.success) {
+                    displayRiskDistribution(data.reports);
+                } else {
+                    console.error('Failed to fetch reports:', data.error);
+                }
+            } catch (error) {
+                console.error('Error fetching reports:', error);
+            }
+        }
+
+        // Function to display risk distribution
+        function displayRiskDistribution(reports) {
+            const riskDistributionDiv = document.getElementById('risk-distribution');
+            if (reports.length === 0) {
+                riskDistributionDiv.innerHTML = 'No high-risk reports to display';
+                return;
+            }
+
+            // Group reports by location
+            const locationCounts = {};
+            reports.forEach(report => {
+                const location = report.location_name;
+                locationCounts[location] = (locationCounts[location] || 0) + 1;
+            });
+
+            // Create a simple bar chart representation
+            let html = '<div style="padding: 1rem;">';
+            html += '<h4 style="margin-bottom: 1rem; font-size: 1rem;">High-Risk Locations</h4>';
+            for (const [location, count] of Object.entries(locationCounts)) {
+                const percentage = (count / reports.length) * 100;
+                html += `
+                    <div style="margin-bottom: 0.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                            <span style="font-size: 0.875rem;">${location}</span>
+                            <span style="font-size: 0.875rem;">${count} reports</span>
+                        </div>
+                        <div style="background-color: #e5e7eb; height: 8px; border-radius: 4px;">
+                            <div style="background-color: #ef4444; height: 100%; border-radius: 4px; width: ${percentage}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            riskDistributionDiv.innerHTML = html;
+        }
+
+        // Load data when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHighRiskReports();
+            loadRiskDistribution();
+            loadAllReports();
+        });
+    </script>
+</body>
+</html>
